@@ -1801,6 +1801,17 @@
               freezeRightHeadline: '帆布包散落在潮濕月台，手機螢幕還停留在母親的未讀訊息',
               freezeRightBody: '林師傅原本再走十分鐘就能推開家門。高牆與核心區警備沒能攔住從城市縫隙溢出的絕望。'
             },
+            tragedyWalk: {
+              kicker: '悲劇結局 · 深夜暗巷定格',
+              title: '他在回家的最後幾條街區倒下',
+              sub: '23:40，布魯克林日落公園昏暗街角。當白晝抽乾了所有安全網，沒有任何一條暗巷能獨善其身。',
+              freezeLeftKicker: '突發新聞頭條 · 次日早晨 08:00',
+              freezeLeftHeadline: '「萬人跨越布魯克林大橋遊行！」政客召開記者會高喊：立即增派重裝警力',
+              freezeLeftBody: '昨夜日落公園街頭襲擊案震驚全城。市政廳前擠滿悼念與抗議人群，民調團隊正連夜起草強硬治安聲明——卻無人提起昨日被刪減的精神醫療與夜間接駁預算。',
+              freezeRightKicker: '23:40 · 日落公園返家途中暗巷',
+              freezeRightHeadline: '帆布包散落在冰冷的人行道積水旁，手機螢幕還停留在母親的未讀訊息',
+              freezeRightBody: '林師傅原本再走幾分鐘就能推開公寓大門。高牆與核心區警備沒能攔住從城市縫隙溢出的絕望。'
+            },
             tragedyPoliceOnly: {
               kicker: '悲劇結局 · 單靠警力的結構極限',
               title: '巡邏車就在兩個街口外，他依然倒在暗巷',
@@ -2035,6 +2046,17 @@
               freezeRightKicker: '23:38 · 36th St D-Line Platform',
               freezeRightHeadline: 'A canvas bag rests on wet concrete beside an unread message from Mother',
               freezeRightBody: 'Chef Lin was ten minutes from his front door. Heavy patrols in Midtown could not stop the crisis overflowing from the city’s cracks.'
+            },
+            tragedyWalk: {
+              kicker: 'Tragedy Ending · Frozen on the Dark Street',
+              title: 'He Fell Blocks Away From His Front Door',
+              sub: '23:40 on a dimly lit corner in Sunset Park. When daylight drains every safety net, no dark block keeps the night at bay.',
+              freezeLeftKicker: 'Breaking Front Page · 08:00 Next Morning',
+              freezeLeftHeadline: '“10,000 March Across Brooklyn Bridge!” Politicians Vow Immediate Heavy Police Surge',
+              freezeLeftBody: 'Crowds pack the bridge demanding answers. City Hall drafts a tough-on-crime speech—without mentioning the mental health and night-transit funds cut yesterday.',
+              freezeRightKicker: '23:40 · Sunset Park Side Street',
+              freezeRightHeadline: 'A canvas bag rests beside cold sidewalk puddles, the phone still lit with an unread message from Mother',
+              freezeRightBody: 'Chef Lin was minutes from his apartment door. Heavy patrols in Midtown could not stop the crisis overflowing from the city’s cracks.'
             },
             tragedyPoliceOnly: {
               kicker: 'Tragedy Ending · The Limit of Policing Alone',
@@ -2616,9 +2638,9 @@
         }
 
         // SCOUT Mandate Limit (3A Youth Street Hazard): Mental-health medics (2B) cannot police or resolve
-        // unsupervised dropout youth clustering outside stations. Without 3B or 1B, late-night street risk climbs!
-        if (state.policies.school === 'A' && state.policies.police === 'A' && state.simMin >= 1260) {
-          riskDrift += 0.78;
+        // unsupervised dropout youth clustering outside stations. Without 3B or 1B, street risk builds from after-school hours!
+        if (state.policies.school === 'A' && state.policies.police === 'A' && state.simMin >= 900) {
+          riskDrift += state.simMin >= 1260 ? 1.45 : 0.85;
         }
 
         return { spent, reserve, approvalDrift, riskDrift, bCount, compoundUpstream };
@@ -3342,7 +3364,7 @@
         const earned = Math.round(state.remittance);
         const passed = earned >= target;
         const shortfall = Math.max(0, target - earned);
-        const endedEarly = state.endingType === 'tragedy' || state.endingType === 'tragedyPoliceOnly' || state.endingType === 'tragedyShuttleSpillover' || state.endingType === 'tragedyYouthGap' || state.endingType === 'collapseHospital' || state.endingType === 'recall';
+        const endedEarly = state.endingType === 'tragedy' || state.endingType === 'tragedyPoliceOnly'|| state.endingType === 'tragedyWalk'|| state.endingType === 'tragedyShuttleSpillover' || state.endingType === 'tragedyYouthGap' || state.endingType === 'collapseHospital' || state.endingType === 'recall';
         const f = state.finance;
 
         if (passed) {
@@ -3513,6 +3535,15 @@
             `${formatClock(state.simMin)} Chef Lin struck down on Brooklyn platform; 10,000 march across Brooklyn Bridge next morning`,
             'negative'
           );
+        } else if (type === 'tragedyWalk') {
+          state.tragedyFlash = 1.0;
+          addCausal(
+            '安全網與夜間接駁雙重失守（徒步夜歸遇襲）',
+            'Safety net & night transit breach on walk home',
+            `${formatClock(state.simMin)} 林師傅在日落公園返家暗巷遭遇襲擊倒下，引發次日萬人跨越布魯克林大橋遊行`,
+            `${formatClock(state.simMin)} Chef Lin struck down on dark Sunset Park street on his walk home; 10,000 march across Brooklyn Bridge next morning`,
+            'negative'
+          );
         } else if (type === 'tragedyPoliceOnly') {
           state.tragedyFlash = 1.0;
           addCausal(
@@ -3677,7 +3708,7 @@
       }
 
       function computeGrade() {
-        if (state.endingType === 'tragedy' || state.endingType === 'tragedyPoliceOnly' || state.endingType === 'tragedyShuttleSpillover' || state.endingType === 'tragedyYouthGap') return 'F';
+        if (state.endingType === 'tragedy' || state.endingType === 'tragedyPoliceOnly'|| state.endingType === 'tragedyWalk'|| state.endingType === 'tragedyShuttleSpillover' || state.endingType === 'tragedyYouthGap') return 'F';
         if (state.endingType === 'collapseHospital') return 'D-';
         if (state.endingType === 'recall') return 'D';
         if (state.endingType === 'safeHollow') return state.remittance >= 1200 ? 'C' : 'C-';
@@ -3801,7 +3832,7 @@
         // Luminous Fold Seam
         const seamGrad = ctx.createLinearGradient(0, 0, 0, H);
         seamGrad.addColorStop(0, '#F59E0B');
-        seamGrad.addColorStop(0.5, (state.endingType === 'tragedy' || state.endingType === 'tragedyPoliceOnly' || state.endingType === 'tragedyShuttleSpillover' || state.endingType === 'tragedyYouthGap' || state.endingType === 'collapseHospital') ? '#EF4444' : '#F59E0B');
+        seamGrad.addColorStop(0.5, (state.endingType === 'tragedy' || state.endingType === 'tragedyPoliceOnly'|| state.endingType === 'tragedyWalk'|| state.endingType === 'tragedyShuttleSpillover' || state.endingType === 'tragedyYouthGap' || state.endingType === 'collapseHospital') ? '#EF4444' : '#F59E0B');
         seamGrad.addColorStop(1, '#EA580C');
         ctx.fillStyle = seamGrad;
         ctx.fillRect(W * 0.5 - 3, 0, 6, H);
@@ -4950,7 +4981,7 @@
             }
           } else {
             if (kind === 'nightWalk' || kind === 'mentalSpilloverWalk') {
-              triggerEnding(state.policies.police === 'B' ? 'tragedyPoliceOnly' : 'tragedy');
+              triggerEnding(state.policies.police === 'B' ? 'tragedyPoliceOnly' : 'tragedyWalk');
             } else if (kind === 'youth' || kind === 'youthPoliceStrain' || kind === 'youthWalk' || kind === 'youthWalkPolice') {
               triggerEnding('tragedyYouthGap');
             } else {
@@ -4962,10 +4993,11 @@
 
         // Climax Check: Tragedy occurs in late-night window (22:50–23:50) if Ambient Risk hits fatal threshold
         if (state.simMin >= 1370 && state.simMin < 1430) {
-          if (state.risk >= 92 || (state.risk >= 84 && state.stamina <= 18)) {
-            triggerEnding(state.policies.police === 'B' ? 'tragedyPoliceOnly' : 'tragedy');
-            return;
-          }
+         if (state.risk >= 92 || (state.risk >= 84 && state.stamina <= 18)) {
+           const isWalkingPhase = state.simMin >= 1400;
+           triggerEnding(state.policies.police === 'B' ? 'tragedyPoliceOnly' : (isWalkingPhase ? 'tragedyWalk' : 'tragedy'));
+           return;
+         }
         }
 
         // End of Day (23:55): Safe Arrival — distinguish True Upstream Healing (2B/3B) vs. Walled Bubble / Upstream-Gap Escape!

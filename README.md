@@ -2,7 +2,7 @@
 
 > 「高牆與警棍擋不住城市縫隙裡溢出的危機。當有人不安全時，這座城市裡沒有人能真正安全。」
 
-👉 **[點此立即在瀏覽器試玩（Play Online）](https://[你的GitHub帳號].github.io/[你的倉庫名稱]/)**
+👉 **[點此立即在瀏覽器試玩（Play Online）](https://foldednyc.pnews.tech/)**
 
 ---
 

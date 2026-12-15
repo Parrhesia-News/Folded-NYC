@@ -1639,7 +1639,8 @@
         <div class="epigraph-bar">
           <p class="epigraph-quote" id="dEpigraph"></p>
           <div class="epigraph-actions">
-            <button class="primary-cta" id="btnReplayBottom" type="button" style="background:#F59E0B; color:#0B1018;">重塑預算分配，再試一次</button>
+            <button class="primary-cta" id="btnReplayBottom" type="button" style="background:#F59E0B; color:#0B1018;">調整預算分配，再試一次</button>
+            <a class="secondary-cta" id="btnReadArticle" href="https://theinitium.com/20261211-opinion-death-of-jacky-jie-cai-liang/" target="_blank" rel="noopener noreferrer" style="background:transparent; color:#F8FAFC; border-color:#F59E0B; text-decoration:none;">閱讀端傳媒深度評論 ↗</a>
           </div>
         </div>
       </div>
@@ -1715,7 +1716,7 @@
           toDebrief: '查看因果回溯與成績單',
           replayTop: '一鍵重玩',
           replayBottom: '調整預算分配，再試一次',
-          dTimelineHead: '因果路徑回溯時間軸',
+          readArticle: '閱讀端傳媒深度評論 ↗',
           dCardHead: '我的市政成績單卡片',
           dsLblBudget: '期末預算平衡',
           dsLblApproval: '最終中產支持率',
@@ -1949,6 +1950,7 @@
           toDebrief: 'View Causal Timeline & Report Card',
           replayTop: 'Play Again',
           replayBottom: 'Rebalance the Budget & Retry',
+          readArticle: 'Read the Full Op-Ed on Initium Media ↗',
           dTimelineHead: 'Causal Path Traceback Timeline',
           dCardHead: 'Municipal Report Card',
           dsLblBudget: 'Final Budget Reserve',
@@ -3704,6 +3706,7 @@
         document.getElementById('dSub').textContent = end.sub;
         document.getElementById('btnReplayTop').textContent = dict.replayTop;
         document.getElementById('btnReplayBottom').textContent = dict.replayBottom;
+        document.getElementById('btnReadArticle').textContent = dict.readArticle;
         document.getElementById('btnDebriefLang').textContent = dict.tLangSwitch;
         document.getElementById('dTimelineHead').textContent = dict.dTimelineHead;
         document.getElementById('dCardHead').textContent = dict.dCardHead;
